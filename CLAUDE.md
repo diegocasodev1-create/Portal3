@@ -8,7 +8,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `brief.md` is the original spec (in Spanish). Some later decisions override it, and they are noted below. `README.md` covers local setup, the API table, the email flow, deployment, logs, mail activation and costs.
 
-## Current status (as of 2026-11-09; v19 and v20 deployed that day)
+## Current status (as of 2026-11-27; v21 deployed that day)
+
+### v21 (2026-11-27): new columns of `core.ColaTicketsControl` in `/consulta-bd` — DEPLOYED
+- The user changed `core.ColaTicketsControl` (8 columns added at the end; nothing dropped, renamed or retyped). Read-only prod reads approved by the user on 2026-11-27: catalog (`sys.columns`/`sys.indexes`, 5 rows; PK `Id`, new index `IX_ColaTicketsControl_Ticket_Proceso`) and `TOP (3)` of `Id` + the 7 date columns.
+- Catalog now has the 22 columns in the real table order; new: `Proceso` varchar(10), `Solicitante` nvarchar(150), `Gerencia` nvarchar(100), `Proyecto_Destino` nvarchar(255) (all `texto`), `Fecha_Recepcion`, `Fecha_Inicio_H2`, `Fecha_Fin_H2`, `Fecha_Respuesta_Correo` (datetime2(0), `fechaHora`). User decisions: search stays `Num_Ticket_JIRA` only, order stays `[Id] DESC`, no timezone adjustment (the new dates are UTC: Recepción → Creación → Inicio_H2 → Fin_H2 → Respuesta_Correo → Notificación is in order only when read as UTC). No column hidden.
+- No static changes (`consulta-bd.js` draws whatever `columnas` the API returns), so static stays `?v=20`.
+- **1163 tests pass** (new `test_cola_tickets_control_tiene_las_22_columnas_en_orden_real`).
+- The user reviewed `/consulta-bd` locally (prod data) and approved it on 2026-11-27.
+- Commit `81b178a`. Deployed on 2026-11-27 (~13:38 UTC) as image `mira-admin-app:v21` (ACR run `ca1u`), revision `--0000022`.
+  - Checks: `/health` 200; `/login` 200 (serves `?v=20`); `/api/consulta-bd/tablas` without a session 401; startup clean. `--0000022` has 100% of the traffic; `--0000021` (v20) was still active with 0% right after the update.
+  - Not done by Claude in Azure: a real login and opening `/consulta-bd` with data (needs the user's password).
 
 ### v20 (2026-11-09): security fixes + 3D icons on the home cards — DEPLOYED
 - **Security review (2026-11-09, analysis only):** findings R1–R17 (repo), A1–A5 (Azure) and E1–E4 (outside the repo: Power Automate URLs with `sig=` in the MiraStock JS, `ConsultarAccesoPortal` trusting the email from the browser, client-side locks, MiraStock key in the URL). Approved reads: `pip-audit` (no known vulns), Container App config (secrets by name only), SQL firewall/audit/Defender, DB principals catalog.
@@ -302,6 +312,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **v12 deployed on 2026-10-30.** Ask the user whether login, password change and `/administradores` work in Azure (Claude did not log in there). Each admin with the default password must change it within 72 h.
 - **Session closed on 2026-10-30** after the v12 deploy; commits `13e114b` (v12 code), `77f756e` (docs) and its closing commit were pushed to `origin/main`.
 - **Session closed on 2026-11-09** after the v20 deploy (`--0000021`): see "Session of 2026-11-09" and PENDIENTES 1 and 3.
+- **v21 deployed on 2026-11-27** (`--0000022`): ask the user whether `/consulta-bd` shows the 22 columns of `ColaTicketsControl` in Azure.
 - **v20 deployed on 2026-11-09** (`--0000021`): see v20 and PENDIENTES 1 and 3.
 - **v19 deployed on 2026-11-09** (`--0000020`): see v19 and PENDIENTES 1.
 - **Session closed on 2026-11-05** after the v18 deploy (`--0000019`): see "Session of 2026-11-05" and PENDIENTES 1.
@@ -322,7 +333,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### Deployment
 - URL: https://ca-mira-admin.agreeablemushroom-64620b1a.eastus.azurecontainerapps.io
 - Revision mode `Single`: traffic follows the latest revision, and no older one is kept for rollback.
-- **Running: image v20, revision `ca-mira-admin--0000021`, with own login (always on), `MAIL_ENABLED=true`, `EXTID_ENABLED=true`.** It was deployed at ~17:10 UTC on 2026-11-09. `/health` is OK and startup was clean. It has 100% of the traffic and is the only active revision. `ENERGIA_PORTAL_URL`, `LATIDO_ORIGINS`, `PORTAL_BASE_URL` and `TOKEN_AUDIENCE` are not set in Azure, so the code defaults apply. The next image is **v21** (static files are at `?v=20`; bump to `?v=21` if they change).
+- **Running: image v21, revision `ca-mira-admin--0000022`, with own login (always on), `MAIL_ENABLED=true`, `EXTID_ENABLED=true`.** It was deployed at ~13:38 UTC on 2026-11-27. `/health` is OK and startup was clean. It has 100% of the traffic. `ENERGIA_PORTAL_URL`, `LATIDO_ORIGINS`, `PORTAL_BASE_URL` and `TOKEN_AUDIENCE` are not set in Azure, so the code defaults apply. The next image is **v22** (static files are at `?v=20`; bump to `?v=22` if they change).
 - Image history:
   - v3: auth off.
   - v4: External ID + PDF attachment.
@@ -342,6 +353,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - v18: MiraGroup logo (`app/static/img/`), white sticky header with blue buttons, steel login, metallic menu cards, `?v=18` (`--0000019`).
   - v19: «Consulta de base de datos» (`/consulta-bd`, `/api/consulta-bd/*`, 20 tables, read-only, app connection), fourth menu card + 2 × 2 grid, `?v=19` (`--0000020`).
   - v20: security fixes R1/R3/R4/R5/R6/R7/R10/R11/R16 + 3D PNG icons on the home cards, `?v=20` (`--0000021`).
+  - v21: 8 new columns of `core.ColaTicketsControl` in the `/consulta-bd` catalog (22 in total), no static changes (`--0000022`).
 - **az CLI** is logged in to both tenants (`e3112796-…` workforce/subscription, `cb938793-…` External ID), and the active one can switch. Before az commands on Azure resources, run `az account set --subscription 38b3f030-c7b5-4d38-822b-c533f88cd34a`.
 - Logs older than the current replica (it scales to 0): Log Analytics workspace `d8a192a1-91f6-4add-882c-d1396d044ba0`, table `ContainerAppConsoleLogs_CL`, via `az monitor log-analytics query`. The app logs the user Id and the External ID account id, never the email.
 
@@ -378,7 +390,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Verified:
   - The portal public key loads (local and Azure).
   - `/health`, the no-session page, and the 401/404 checks pass.
-  - **1162 tests pass** (v20, locally; `tests/test_sin_auth.py` no longer exists).
+  - **1163 tests pass** (v21, locally; `tests/test_sin_auth.py` no longer exists).
   - v11 statistics match independent SQL on the production view (2026-10-30).
   - Code-only sign-in with a federated/mail account works.
   - Welcome emails arrive at other domains (per the user).
@@ -488,7 +500,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - `historial.js`: default last 7 days; local days → UTC (`hasta` = next day 00:00 local); `tz_offset_min = -getTimezoneOffset()`. CSS bar chart (bar heights set via `element.style`, which the CSP allows); zero-filled up to 92 days, labels up to 31. The CSV is downloaded with fetch + blob, so 401/422 show in the UI and truncation shows a warning toast.
   - Tests: `BDFalsa.historial` + `agregar_acceso()` in `conftest.py`, and `llamadas_historial` records the filters received. `test_historial.py` also checks the SQL text and params of `db.py` with a fake cursor.
 - **DB query (`/consulta-bd`, v19, read-only):**
-  - `app/consulta_bd.py`: `TABLAS` (closed list of 20 `core` tables; key = table name without schema) with explicit columns + type (`texto`, `textoLargo` = capacity > 300 chars, `entero`, `decimal`, `bit`, `fechaHora`, `fecha`, `guid`), a fixed `orden` fragment and the `busqueda` columns. Columns are hardcoded (taken from the 2026-11-09 catalog read), never discovered at runtime: a new DB column does not show until it is added here; a renamed/dropped one makes that table answer 503.
+  - `app/consulta_bd.py`: `TABLAS` (closed list of 20 `core` tables; key = table name without schema) with explicit columns + type (`texto`, `textoLargo` = capacity > 300 chars, `entero`, `decimal`, `bit`, `fechaHora`, `fecha`, `guid`), a fixed `orden` fragment and the `busqueda` columns. Columns are hardcoded (taken from the 2026-11-09 catalog read; `ColaTicketsControl` re-read on 2026-11-27 for v21), never discovered at runtime: a new DB column does not show until it is added here; a renamed/dropped one makes that table answer 503.
   - Never selected: `AdministradoresPortal.ContrasenaHash/ContrasenaSal/AlgoritmoHash/IntentosFallidos/BloqueadoHasta` (the last three since v20), `Token` of `HistorialAccesos`, `SesionesAgente` and `Descargas` (tests check the catalog and every SQL string).
   - `SQL` is built at import from the catalog only: `SELECT COUNT_BIG(*)` (+ the same with WHERE), `SELECT TOP (500) … ORDER BY <orden>`; `textoLargo` → `CASE WHEN LEN(c) > 300 THEN LEFT(c, 300) + N'…' ELSE c END`; search = `([c1] LIKE ? ESCAPE '\' OR …)` with `db._escapar_like` and the same `%texto%` param per column (no lowercasing: CI collation).
   - Connection `_conexion_consulta`: `db._cadena_conexion()` (app credentials), `autocommit=True`, `readonly=True`, `conn.timeout = 20`. RCSI is on, so it does not block writers.
@@ -546,7 +558,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - It swaps `app.db` and `mailer.enviar_bienvenida` for in-memory fakes and signs tokens with throwaway RSA keys.
   - The TestClient uses `https://testserver`. Cookies set manually need `domain="testserver.local"`.
 - JS syntax check: there is no Node on this machine. Use esprima from a scratch target dir: `pip install --target <dir> esprima==4.0.1`, then `esprima.parseScript(...)`.
-- Deploy a new version (always a new tag; v21 is next; bump `?v=` in the HTML, now `?v=20`, if static files changed): run the tests first, then `az acr build --registry acrscripth25prod --image mira-admin-app:vN .`, then `az containerapp update -n ca-mira-admin -g RG-COPILOT-DEV --image "acrscripth25prod.azurecr.io/mira-admin-app:vN"`. Verify `/health` and `az containerapp logs show -n ca-mira-admin -g RG-COPILOT-DEV --type console --tail 30 --format text`.
+- Deploy a new version (always a new tag; v22 is next; bump `?v=` in the HTML, now `?v=20`, if static files changed): run the tests first, then `az acr build --registry acrscripth25prod --image mira-admin-app:vN .`, then `az containerapp update -n ca-mira-admin -g RG-COPILOT-DEV --image "acrscripth25prod.azurecr.io/mira-admin-app:vN"`. Verify `/health` and `az containerapp logs show -n ca-mira-admin -g RG-COPILOT-DEV --type console --tail 30 --format text`.
 - Azure layout:
   - `ca-mira-admin` is in `RG-COPILOT-DEV`, East US, with 0.25 vCPU, 0.5 Gi and 0–1 replicas.
   - It reuses environment `managedEnvironment-rgscripth25prod-818f` and ACR `acrscripth25prod`, both in `rg-script-h25-prod`.

@@ -381,7 +381,9 @@ Página `/consulta-bd` (card «Consulta de base de datos» del inicio). **Solo l
   ColaTicketsControl, Contrapropuesta, ContrataDireccion, Descargas, HistorialAccesos, Incidencias, LogConsulta,
   Observados, Propuesta, Registros_SkuComprometido, ReglaClasificacion, ReservasPedido, SesionesAgente,
   SKUComprometido, SolicitudDetalle, Solicitudes, StockLurinERI y UsuariosEntel. Las columnas de cada tabla están
-  escritas en el código: una columna nueva en la base no aparece hasta agregarla ahí.
+  escritas en el código: una columna nueva en la base no aparece hasta agregarla ahí (así se hizo en la v21 con las
+  8 columnas nuevas de ColaTicketsControl: Proceso, Solicitante, Gerencia, Proyecto_Destino, Fecha_Recepcion,
+  Fecha_Inicio_H2, Fecha_Fin_H2 y Fecha_Respuesta_Correo, todas las fechas en UTC).
 - **Columnas que nunca se piden a la base:** `ContrasenaHash`, `ContrasenaSal`, `AlgoritmoHash`, `IntentosFallidos` y
   `BloqueadoHasta` de AdministradoresPortal (las tres últimas desde la v20), y `Token` de HistorialAccesos,
   SesionesAgente y Descargas.
@@ -641,10 +643,10 @@ Luego usa `SQL_USER=mira_admin_app` y esa clave en el Container App.
 | Suscripción | CreditosCopilot1 (`38b3f030-c7b5-4d38-822b-c533f88cd34a`) |
 | Container App | `ca-mira-admin` en `RG-COPILOT-DEV`, East US |
 | Environment (reutilizado) | `managedEnvironment-rgscripth25prod-818f` (`rg-script-h25-prod`, East US) |
-| Registro (reutilizado) | `acrscripth25prod.azurecr.io`, imagen `mira-admin-app:v20` (revisión `ca-mira-admin--0000021`, 2026-11-09: correcciones de seguridad e íconos 3D del inicio, `?v=20`). Antes, el mismo día, la v19 (`--0000020`: consulta de base de datos). La v13 no tiene imagen propia: salió dentro de la v14. El próximo tag es `v21` |
+| Registro (reutilizado) | `acrscripth25prod.azurecr.io`, imagen `mira-admin-app:v21` (revisión `ca-mira-admin--0000022`, 2026-11-27: columnas nuevas de ColaTicketsControl en la consulta de base de datos, sin cambios en estáticos, sigue `?v=20`). Antes, la v20 (`--0000021`, 2026-11-09: correcciones de seguridad e íconos 3D del inicio) y la v19 (`--0000020`: consulta de base de datos). La v13 no tiene imagen propia: salió dentro de la v14. El próximo tag es `v22` |
 | Recursos | 0.25 vCPU, 0.5 GiB, réplicas mín. 0 / máx. 1, ingress externo solo HTTPS (HTTP redirige) |
 | Pull de la imagen | Usuario admin del ACR (guardado como secret del Container App). Con rol Contributor no se puede asignar `AcrPull` a una identidad administrada |
-| Secrets | `sql-password`, `session-secret`, `graph-client-secret` (secreto de la app "Portal Externo - Envio de correos"), `extid-client-secret` (secreto de la app de External ID) y el del pull del ACR. La v19 y la v20 no agregaron secrets ni variables |
+| Secrets | `sql-password`, `session-secret`, `graph-client-secret` (secreto de la app "Portal Externo - Envio de correos"), `extid-client-secret` (secreto de la app de External ID) y el del pull del ACR. La v19, la v20 y la v21 no agregaron secrets ni variables |
 | Correo | `MAIL_ENABLED=true`, `MAIL_SENDER=no-reply@miragroup.cl`, `GRAPH_CLIENT_ID=e722c6e6-d604-4c2d-88ad-01c62a2c9235` (activado el 2026-10-20) |
 | Firewall SQL | Regla existente `AllowAllWindowsAzureIps` (0.0.0.0) en `sqlcopilotprd01`, más 10 reglas por IP (revisadas el 2026-11-09; ver "Pendientes de seguridad recomendados") |
 
