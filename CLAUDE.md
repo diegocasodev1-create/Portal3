@@ -292,7 +292,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Commits from `41f3292` (v13) to the closing commit of this session, all pushed to `origin/main`. **866 tests pass.** Static files at `?v=16`; the next image is **v17**.
 
 ### PENDIENTES (next session)
-1. **Verify v16–v20 in Azure with the user's login** (Claude has not logged in to Azure):
+1. **Verify v16–v21 in Azure with the user's login** (Claude has not logged in to Azure):
+   - v21: `/consulta-bd` shows the 22 columns of `ColaTicketsControl` (from `Id` to `Fecha_Respuesta_Correo`), with horizontal scroll and the new dates in local time.
    - v20: login again (old cookies are invalid), the 4 home icons (desktop and phone, hover), the session ends 12 h after login even with activity, a password change still works.
    - v19: the fourth card (2 × 2 grid, 1 column on a phone), `/consulta-bd` with a few tables (StockLurinERI search by SKU, a table without search, long texts, dates in local time, sticky header and horizontal scroll).
    - v18: logo in the header of every page, white sticky header over the charts and under the modals, blue header buttons, steel login (including an error message), metallic menu cards, phone width.
