@@ -142,6 +142,23 @@ def test_busqueda_y_orden_usan_columnas_del_catalogo(nombre):
                      consulta_bd.BIT, consulta_bd.FECHA_HORA, consulta_bd.FECHA, consulta_bd.GUID}
 
 
+def test_cola_tickets_control_tiene_las_22_columnas_en_orden_real():
+    # v21: catálogo de core.ColaTicketsControl leído el 2026-11-27 (column_id 1 a 22).
+    tabla = consulta_bd.TABLAS["ColaTicketsControl"]
+    assert tabla.columnas == (
+        ("Id", "entero"), ("Num_Ticket_JIRA", "texto"), ("Url_SharePoint", "textoLargo"), ("Estado", "texto"),
+        ("Fecha_Creacion", "fechaHora"), ("Fecha_Actualizacion", "fechaHora"), ("Codigo_RQ", "texto"),
+        ("RQ_Oracle", "texto"), ("Num_Pedido", "texto"), ("Respuesta_Oracle", "textoLargo"),
+        ("Detalle_Respuesta", "textoLargo"), ("Respuesta_Correo", "texto"),
+        ("Detalle_Respuesta_Correo", "textoLargo"), ("Fecha_Notificacion_Correo", "fechaHora"),
+        ("Proceso", "texto"), ("Solicitante", "texto"), ("Gerencia", "texto"), ("Proyecto_Destino", "texto"),
+        ("Fecha_Recepcion", "fechaHora"), ("Fecha_Inicio_H2", "fechaHora"), ("Fecha_Fin_H2", "fechaHora"),
+        ("Fecha_Respuesta_Correo", "fechaHora"),
+    )
+    assert tabla.orden == "[Id] DESC"
+    assert tabla.busqueda == ("Num_Ticket_JIRA",)
+
+
 def test_nombres_seguros_para_sql():
     for tabla in consulta_bd.TABLAS.values():
         assert re.fullmatch(r"\w+", tabla.nombre)

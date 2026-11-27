@@ -74,7 +74,10 @@ _TABLAS = (
         _cols("Id:entero Num_Ticket_JIRA:texto Url_SharePoint:textoLargo Estado:texto Fecha_Creacion:fechaHora "
               "Fecha_Actualizacion:fechaHora Codigo_RQ:texto RQ_Oracle:texto Num_Pedido:texto "
               "Respuesta_Oracle:textoLargo Detalle_Respuesta:textoLargo Respuesta_Correo:texto "
-              "Detalle_Respuesta_Correo:textoLargo Fecha_Notificacion_Correo:fechaHora"),
+              "Detalle_Respuesta_Correo:textoLargo Fecha_Notificacion_Correo:fechaHora "
+              # v21: columnas 15–22 agregadas a la tabla (catálogo leído el 2026-11-27; todas las fechas en UTC).
+              "Proceso:texto Solicitante:texto Gerencia:texto Proyecto_Destino:texto Fecha_Recepcion:fechaHora "
+              "Fecha_Inicio_H2:fechaHora Fecha_Fin_H2:fechaHora Fecha_Respuesta_Correo:fechaHora"),
         "[Id] DESC", ("Num_Ticket_JIRA",),
     ),
     Tabla(
